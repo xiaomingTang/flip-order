@@ -453,7 +453,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-      <section className="glass-panel animate-rise-in rounded-[36px] px-6 py-6 sm:px-8 sm:py-8">
+      <section className="glass-panel rounded-[36px] px-6 py-6 sm:px-8 sm:py-8">
         <div className="flex justify-between items-start mb-3">
           <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
             FlipOrder
