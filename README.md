@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlipOrder
 
-## Getting Started
+FlipOrder 是一个 Web 记忆与反应速度游戏。
 
-First, run the development server:
+## 游戏规则
+
+1. 屏幕会展示 1 到 N 的数字卡片，并随机打乱位置。
+2. 展示 K 秒后，所有卡片统一翻成背面。
+3. 玩家必须按照 1 → 2 → 3 → … → N 的顺序依次点击卡片。
+4. 点击正确时，卡片保持翻开。
+5. 点击错误时，所有已翻开的卡片会重新盖上，顺序重置为从 1 开始，但卡片位置不改变。
+6. 目标是在最短时间内完成整局翻牌。
+
+## 主要功能
+
+- 多个难度关卡，可调整卡片数量 N 和展示秒数 K。
+- 本地计时与历史成绩保存，成绩精确展示到 0.01 秒。
+- 使用 localStorage 保存用户名、最佳成绩和完整历史记录。
+- 新纪录弹窗提示，未设置用户名时可直接录入或取消。
+- 独立个人排行榜页面，按关卡查看个人成绩。
+
+## 技术栈
+
+- Next.js App Router
+- React 19
+- Zustand
+- @ebay/nice-modal-react
+- Tailwind CSS 4
+
+## 本地开发
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+默认访问 http://localhost:3000。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 可用脚本
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm dev
+pnpm build
+pnpm lint
+```
