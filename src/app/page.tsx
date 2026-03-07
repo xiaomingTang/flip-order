@@ -534,58 +534,56 @@ export default function Home() {
 
       <section className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="glass-panel rounded-[36px] p-5 sm:p-7">
-          <div className="flex flex-col gap-5 border-b border-stone-900/10 pb-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex flex-wrap gap-3">
-                  {LEVELS.map((item) => {
-                    const isUnlocked =
-                      getLevelIndexById(item.id) <= highestUnlockedLevelIndex;
+          <div className="flex flex-col gap-3 border-b border-stone-900/10 pb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex flex-wrap gap-3">
+                {LEVELS.map((item) => {
+                  const isUnlocked =
+                    getLevelIndexById(item.id) <= highestUnlockedLevelIndex;
 
-                    return (
-                      <Button
-                        className={cn(
-                          "px-4",
-                          item.id === level.id
-                            ? "bg-stone-900 text-stone-50 hover:bg-stone-800"
-                            : isUnlocked
-                              ? "bg-white/70 text-stone-700 hover:bg-white"
-                              : "bg-stone-200/70 text-stone-400 hover:bg-stone-200/70",
-                        )}
-                        key={item.id}
-                        onClick={() => handleLevelChange(item.id)}
-                        size="sm"
-                        type="button"
-                        variant={item.id === level.id ? "secondary" : "chip"}
-                        disabled={!isUnlocked || isShuffleAnimating}
-                      >
-                        {item.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-                <h2 className="mt-2 text-2xl font-semibold text-stone-900">
-                  {formatLevelName(level)}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-stone-600">
-                  {level.summary}
-                </p>
+                  return (
+                    <Button
+                      className={cn(
+                        "px-4",
+                        item.id === level.id
+                          ? "bg-stone-900 text-stone-50 hover:bg-stone-800"
+                          : isUnlocked
+                            ? "bg-white/70 text-stone-700 hover:bg-white"
+                            : "bg-stone-200/70 text-stone-400 hover:bg-stone-200/70",
+                      )}
+                      key={item.id}
+                      onClick={() => handleLevelChange(item.id)}
+                      size="sm"
+                      type="button"
+                      variant={item.id === level.id ? "secondary" : "chip"}
+                      disabled={!isUnlocked || isShuffleAnimating}
+                    >
+                      {item.label}
+                    </Button>
+                  );
+                })}
               </div>
-              <Button
-                className="whitespace-nowrap"
-                disabled={isShuffleAnimating}
-                onClick={() => handleStartRound()}
-                type="button"
-              >
-                {shufflePhase === "deal"
-                  ? "发牌中..."
-                  : shufflePhase === "reveal"
-                    ? "展示中..."
-                    : status === "idle" || status === "finished"
-                      ? "开始新一局"
-                      : "重新开始"}
-              </Button>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-900">
+                {formatLevelName(level)}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
+                {level.summary}
+              </p>
             </div>
+            <Button
+              className="whitespace-nowrap"
+              disabled={isShuffleAnimating}
+              onClick={() => handleStartRound()}
+              type="button"
+            >
+              {shufflePhase === "deal"
+                ? "发牌中..."
+                : shufflePhase === "reveal"
+                  ? "展示中..."
+                  : status === "idle" || status === "finished"
+                    ? "开始新一局"
+                    : "重新开始"}
+            </Button>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

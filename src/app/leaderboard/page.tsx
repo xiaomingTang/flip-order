@@ -61,7 +61,8 @@ export default function LeaderboardPage() {
       </section>
 
       <section className="mt-6 space-y-6">
-        <div className="glass-panel rounded-4xl p-6">
+
+        <article className="glass-panel rounded-[36px] p-6">
           <div className="flex flex-wrap gap-3">
             {LEVELS.map((level) => {
               const isUnlocked =
@@ -88,20 +89,18 @@ export default function LeaderboardPage() {
               );
             })}
           </div>
-        </div>
 
-        <article className="glass-panel rounded-4xl p-6">
           <div className="flex items-start justify-between gap-4 border-b border-stone-900/10 pb-4">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-stone-500">
-                {selectedLevel.cardCount} 张卡片 /{" "}
-                {selectedLevel.previewSeconds}s 预览
-              </p>
               <h2 className="mt-2 text-2xl font-semibold text-stone-900">
                 {formatLevelName(selectedLevel)}
               </h2>
               <p className="mt-2 text-sm leading-6 text-stone-600">
                 {selectedLevel.summary}
+              </p>
+              <p className="mt-2 text-sm uppercase tracking-[0.24em] text-stone-500">
+                {selectedLevel.cardCount} 张卡片 /{" "}
+                {selectedLevel.previewSeconds}s 预览
               </p>
             </div>
             <span className="rounded-full bg-white/75 px-3 py-1 text-sm font-medium text-stone-700">
