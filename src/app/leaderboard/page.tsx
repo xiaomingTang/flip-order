@@ -43,7 +43,7 @@ export default function LeaderboardPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <section className="glass-panel rounded-[36px] px-6 py-6 sm:px-8 sm:py-8">
-        <h1 className="text-4xl font-semibold tracking-tight text-stone-900 mb-3">
+        <h1 className="text-4xl font-semibold tracking-tight text-stone-900 mb-4">
           个人排行榜
         </h1>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
