@@ -4,19 +4,19 @@ import NiceModal from "@ebay/nice-modal-react";
 import { PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "src/components/ui/button";
+import { Button } from "ui/button";
 import {
   GameResultDialog,
   type GameResultDialogResult,
-} from "src/components/ui/game-result-dialog";
+} from "business/game-result-dialog";
 import {
   ManageNameDialog,
   type ManageNameDialogResult,
-} from "src/components/ui/manage-name-dialog";
+} from "business/manage-name-dialog";
 import {
   PromptNameDialog,
   type PromptNameDialogResult,
-} from "src/components/ui/prompt-name-dialog";
+} from "business/prompt-name-dialog";
 import { useGameFeedback } from "src/hooks/use-game-feedback";
 import {
   formatDuration,

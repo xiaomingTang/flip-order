@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "src/components/ui/dialog";
+} from "ui/dialog";
 import { cn } from "src/lib/utils";
 
 type GameDialogShellProps = {

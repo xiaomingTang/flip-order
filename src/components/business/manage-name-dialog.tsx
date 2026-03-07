@@ -2,8 +2,8 @@
 
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { useState } from "react";
-import { Button } from "src/components/ui/button";
-import { GameDialogShell } from "src/components/ui/game-dialog-shell";
+import { Button } from "ui/button";
+import { GameDialogShell } from "./game-dialog-shell";
 
 export type ManageNameDialogProps = {
   title: string;

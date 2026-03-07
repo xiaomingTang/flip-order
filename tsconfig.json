@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "src/*": ["./src/*"]
+      "src/*": ["./src/*"],
+      "ui/*": ["./src/components/ui/*"],
+      "business/*": ["./src/components/business/*"]
     }
   },
   "include": [

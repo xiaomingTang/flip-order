@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "src/components/ui/button";
+import { Button } from "ui/button";
 import {
   formatDateTime,
   formatDuration,
