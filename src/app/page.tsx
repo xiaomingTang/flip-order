@@ -519,7 +519,7 @@ export default function Home() {
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-2xl text-base leading-7 text-stone-700 sm:text-lg">
+          <p className="max-w-2xl text-base leading-7 text-stone-700">
             先记住被打乱的数字位置，倒计时结束后卡片会全部翻面。你需要按 1 到{" "}
             {level.cardCount} 的顺序翻开它们，任何一次点错都会让进度清零。
           </p>
