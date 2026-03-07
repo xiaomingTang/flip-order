@@ -1,9 +1,22 @@
 "use client";
 
 import NiceModal from "@ebay/nice-modal-react";
+import { PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { RecordModal } from "src/components/record-modal";
+import { Button } from "src/components/ui/button";
+import {
+  GameResultDialog,
+  type GameResultDialogResult,
+} from "src/components/ui/game-result-dialog";
+import {
+  ManageNameDialog,
+  type ManageNameDialogResult,
+} from "src/components/ui/manage-name-dialog";
+import {
+  PromptNameDialog,
+  type PromptNameDialogResult,
+} from "src/components/ui/prompt-name-dialog";
 import { useGameFeedback } from "src/hooks/use-game-feedback";
 import {
   formatDuration,
@@ -14,17 +27,8 @@ import {
   getNextLevelById,
   LEVELS,
 } from "src/lib/game-config";
+import { cn } from "src/lib/utils";
 import { useFlipOrderStore } from "src/store/flip-order-store";
-
-type NameModalResult =
-  | { type: "saved"; name: string }
-  | { type: "cancelled" }
-  | { type: "cleared" }
-  | { type: "closed" }
-  | { type: "next-round" }
-  | { type: "retry-round" }
-  | { type: "acknowledged" }
-  | undefined;
 
 const WRONG_FLIP_DELAY_MS = 780;
 const SUCCESS_MODAL_DELAY_MS = 460;
@@ -105,14 +109,13 @@ async function showResultModal(options: {
   description: string;
   title: string;
 }) {
-  return (await NiceModal.show(RecordModal, {
+  return (await NiceModal.show(GameResultDialog, {
     description: options.description,
-    mode: "result",
     primaryActionLabel: "下一局",
     retryActionLabel: "再试一次",
     secondaryActionLabel: "好的",
     title: options.title,
-  })) as NameModalResult;
+  })) as GameResultDialogResult | undefined;
 }
 
 function getGridColumns(cardCount: number) {
@@ -215,13 +218,12 @@ export default function Home() {
   }, [feedback]);
 
   async function openNameModal(defaultName?: string) {
-    const result = (await NiceModal.show(RecordModal, {
+    const result = (await NiceModal.show(ManageNameDialog, {
       description:
         "你可以在这里修改或清空当前用户名。这个设置会影响后续新纪录的默认玩家名。",
       initialName: defaultName ?? userName,
-      mode: "manage-name",
       title: "用户名管理",
-    })) as NameModalResult;
+    })) as ManageNameDialogResult | undefined;
 
     if (result?.type === "saved") {
       saveUserName(result.name);
@@ -441,11 +443,10 @@ export default function Home() {
     );
 
     if (!userName) {
-      const promptResult = (await NiceModal.show(RecordModal, {
+      const promptResult = (await NiceModal.show(PromptNameDialog, {
         description: `你在 ${result.record.levelLabel} 刷新了个人最佳：${formatDuration(result.record.durationMs)}。输入用户名后，这条纪录会被保存在排行榜中。`,
-        mode: "prompt-name",
         title: "你达成了新纪录",
-      })) as NameModalResult;
+      })) as PromptNameDialogResult | undefined;
 
       if (promptResult?.type === "saved") {
         saveUserName(promptResult.name);
@@ -496,35 +497,23 @@ export default function Home() {
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
       <section className="glass-panel rounded-[36px] px-6 py-6 sm:px-8 sm:py-8">
         <div className="flex justify-between items-start mb-3">
-          <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
+          <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-stone-900">
             FlipOrder
           </h1>
           <div className="flex items-center gap-3 self-end sm:self-auto">
             <p className="text-sm font-medium text-stone-900">
               {formatPlayerName(userName)}
             </p>
-            <button
+            <Button
               aria-label="编辑用户名"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-900/10 bg-white text-stone-900 transition hover:bg-stone-50"
+              className="text-stone-900"
               onClick={() => openNameModal(userName)}
+              size="icon"
               type="button"
+              variant="outline"
             >
-              <svg
-                aria-hidden="true"
-                fill="none"
-                height="18"
-                viewBox="0 0 24 24"
-                width="18"
-              >
-                <path
-                  d="M4 20h4l10.5-10.5a1.414 1.414 0 0 0 0-2L16.5 5a1.414 1.414 0 0 0-2 0L4 15.5V20Z"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                />
-              </svg>
-            </button>
+              <PencilLine />
+            </Button>
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -533,12 +522,11 @@ export default function Home() {
             {level.cardCount} 的顺序翻开它们，任何一次点错都会让进度清零。
           </p>
 
-          <Link
-            className="w-fit rounded-full bg-(--accent) px-5 py-3 text-sm font-medium text-white shadow-[0_12px_24px_rgba(201,92,43,0.22)] transition hover:brightness-105"
-            href="/leaderboard"
-          >
-            查看个人排行榜
-          </Link>
+          <Button asChild>
+            <Link className="w-fit" href="/leaderboard">
+              查看个人排行榜
+            </Link>
+          </Button>
         </div>
       </section>
 
@@ -556,21 +544,24 @@ export default function Home() {
                       getLevelIndexById(item.id) <= highestUnlockedLevelIndex;
 
                     return (
-                      <button
-                        className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                      <Button
+                        className={cn(
+                          "px-4",
                           item.id === level.id
-                            ? "bg-stone-900 text-stone-50"
+                            ? "bg-stone-900 text-stone-50 hover:bg-stone-800"
                             : isUnlocked
                               ? "bg-white/70 text-stone-700 hover:bg-white"
-                              : "bg-stone-200/70 text-stone-400"
-                        }`}
+                              : "bg-stone-200/70 text-stone-400 hover:bg-stone-200/70",
+                        )}
                         key={item.id}
                         onClick={() => handleLevelChange(item.id)}
+                        size="sm"
                         type="button"
+                        variant={item.id === level.id ? "secondary" : "chip"}
                         disabled={!isUnlocked || isShuffleAnimating}
                       >
                         {item.label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -581,8 +572,8 @@ export default function Home() {
                   {level.summary}
                 </p>
               </div>
-              <button
-                className="rounded-full bg-(--accent) px-5 py-3 text-sm font-semibold text-white transition hover:brightness-105 whitespace-nowrap"
+              <Button
+                className="whitespace-nowrap"
                 disabled={isShuffleAnimating}
                 onClick={() => handleStartRound()}
                 type="button"
@@ -594,7 +585,7 @@ export default function Home() {
                     : status === "idle" || status === "finished"
                       ? "开始新一局"
                       : "重新开始"}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -730,18 +721,21 @@ export default function Home() {
                   status === "finished";
 
                 return (
-                  <button
+                  <Button
                     aria-label={`卡片 ${value}`}
-                    className={`board-card group aspect-square border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)] ${
+                    className={cn(
+                      "board-card group aspect-square h-auto rounded-(--card-radius) border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)]",
                       status === "active" && !isOpen && !isResolvingTurn
-                        ? "hover:shadow-[0_20px_36px_rgba(61,33,17,0.18)]"
-                        : ""
-                    } ${transientFlippedValue === value ? "board-card-shake" : ""}`}
+                        ? "hover:bg-transparent hover:shadow-[0_20px_36px_rgba(61,33,17,0.18)]"
+                        : "hover:bg-transparent",
+                      transientFlippedValue === value ? "board-card-shake" : "",
+                    )}
                     data-open={isOpen}
                     disabled={status !== "active" || isOpen || isResolvingTurn}
                     key={value}
                     onClick={() => handlePick(value)}
                     type="button"
+                    variant="ghost"
                   >
                     <span className="board-card-inner">
                       <span className="board-card-face board-card-face-back px-2 py-3 text-stone-50">
@@ -761,7 +755,7 @@ export default function Home() {
                         </span>
                       </span>
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

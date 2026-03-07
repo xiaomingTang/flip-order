@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Noto_Sans_SC, Space_Grotesk, Geist } from "next/font/google";
+import { Geist, Noto_Sans_SC, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "src/components/providers";
 import { cn } from "src/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",

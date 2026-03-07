@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Button } from "src/components/ui/button";
 import {
   formatDateTime,
   formatDuration,
@@ -51,12 +52,11 @@ export default function LeaderboardPage() {
             中。每个关卡按完成时间升序展示，便于查看个人最佳与历史波动。
           </p>
 
-          <Link
-            className="w-fit rounded-full bg-(--accent) px-5 py-3 text-sm font-medium text-white shadow-[0_12px_24px_rgba(201,92,43,0.22)] transition hover:brightness-105"
-            href="/"
-          >
-            返回游戏首页
-          </Link>
+          <Button asChild>
+            <Link className="w-fit" href="/">
+              返回游戏首页
+            </Link>
+          </Button>
         </div>
       </section>
 
@@ -68,21 +68,23 @@ export default function LeaderboardPage() {
                 getLevelIndexById(level.id) <= highestUnlockedLevelIndex;
 
               return (
-                <button
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                <Button
+                  className={
                     level.id === selectedLevel.id
-                      ? "bg-stone-900 text-stone-50"
+                      ? "bg-stone-900 text-stone-50 hover:bg-stone-800"
                       : isUnlocked
                         ? "bg-white/70 text-stone-700 hover:bg-white"
-                        : "bg-stone-200/70 text-stone-400"
-                  }`}
+                        : "bg-stone-200/70 text-stone-400 hover:bg-stone-200/70"
+                  }
                   disabled={!isUnlocked}
                   key={level.id}
                   onClick={() => setSelectedLevelId(level.id)}
+                  size="sm"
                   type="button"
+                  variant={level.id === selectedLevel.id ? "secondary" : "chip"}
                 >
                   {level.label}
-                </button>
+                </Button>
               );
             })}
           </div>
