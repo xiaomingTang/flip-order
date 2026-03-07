@@ -11,6 +11,7 @@ import {
   formatPlayerName,
   getLevelById,
   getLevelIndexById,
+  getNextLevelById,
   LEVELS,
 } from "src/lib/game-config";
 import { useFlipOrderStore } from "src/store/flip-order-store";
@@ -161,6 +162,7 @@ export default function Home() {
   const [transientFlippedValue, setTransientFlippedValue] = useState<
     number | null
   >(null);
+  const boardSectionRef = useRef<HTMLDivElement | null>(null);
   const shuffleRunIdRef = useRef(0);
   const level = getLevelById(selectedLevelId);
   const gridColumns = getGridColumns(level.cardCount);
@@ -233,20 +235,42 @@ export default function Home() {
     }
   }
 
-  function handleStartRound() {
+  function scrollBoardIntoView() {
+    const boardSection = boardSectionRef.current;
+
+    if (!boardSection) {
+      return;
+    }
+
+    window.requestAnimationFrame(() => {
+      boardSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
+
+  function handleStartRound(levelId = selectedLevelId) {
     if (isShuffleAnimating) {
       return;
+    }
+
+    const nextLevel = getLevelById(levelId);
+
+    if (levelId !== selectedLevelId) {
+      setSelectedLevel(levelId);
     }
 
     setTransientFlippedValue(null);
     setIsResolvingTurn(false);
     triggerStartFeedback();
+    scrollBoardIntoView();
 
     const runId = shuffleRunIdRef.current + 1;
 
     shuffleRunIdRef.current = runId;
 
-    const sourceCards = createCardSequence(level.cardCount);
+    const sourceCards = createCardSequence(nextLevel.cardCount);
     const identityLayout = sourceCards.map((_, index) => index);
     const finalLayout = createShuffleLayout(sourceCards.length, identityLayout);
     const finalDeck = buildDeckFromLayout(sourceCards, finalLayout);
@@ -335,6 +359,25 @@ export default function Home() {
     setSelectedLevel(levelId);
   }
 
+  function getNextRoundLevelId(
+    currentLevelId: string,
+    unlockedLevelId?: string | null,
+  ) {
+    if (unlockedLevelId) {
+      return unlockedLevelId;
+    }
+
+    const nextLevel = getNextLevelById(currentLevelId);
+
+    if (!nextLevel) {
+      return currentLevelId;
+    }
+
+    return getLevelIndexById(nextLevel.id) <= highestUnlockedLevelIndex
+      ? nextLevel.id
+      : currentLevelId;
+  }
+
   async function handlePick(value: number) {
     if (isResolvingTurn) {
       return;
@@ -379,10 +422,9 @@ export default function Home() {
       });
 
       if (successResult?.type === "next-round") {
-        if (result.unlockedLevelId) {
-          handleLevelChange(result.unlockedLevelId);
-        }
-        handleStartRound();
+        handleStartRound(
+          getNextRoundLevelId(result.record.levelId, result.unlockedLevelId),
+        );
       }
 
       if (successResult?.type === "retry-round") {
@@ -418,10 +460,9 @@ export default function Home() {
     });
 
     if (recordResult?.type === "next-round") {
-      if (result.unlockedLevelId) {
-        handleLevelChange(result.unlockedLevelId);
-      }
-      handleStartRound();
+      handleStartRound(
+        getNextRoundLevelId(result.record.levelId, result.unlockedLevelId),
+      );
     }
 
     if (recordResult?.type === "retry-round") {
@@ -502,7 +543,10 @@ export default function Home() {
       </section>
 
       <section className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="glass-panel rounded-[36px] p-5 sm:p-7">
+        <div
+          className="glass-panel rounded-[36px] p-5 sm:p-7"
+          ref={boardSectionRef}
+        >
           <div className="flex flex-col gap-5 border-b border-stone-900/10 pb-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -540,7 +584,7 @@ export default function Home() {
               <button
                 className="rounded-full bg-(--accent) px-5 py-3 text-sm font-semibold text-white transition hover:brightness-105 whitespace-nowrap"
                 disabled={isShuffleAnimating}
-                onClick={handleStartRound}
+                onClick={() => handleStartRound()}
                 type="button"
               >
                 {shufflePhase === "deal"
