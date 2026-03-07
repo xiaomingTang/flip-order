@@ -29,6 +29,7 @@ import {
 } from "src/lib/game-config";
 import { cn } from "src/lib/utils";
 import { useFlipOrderStore } from "src/store/flip-order-store";
+import { useMediaQuery } from "src/hooks/use-media-query";
 
 const WRONG_FLIP_DELAY_MS = 780;
 const SUCCESS_MODAL_DELAY_MS = 460;
@@ -118,12 +119,13 @@ async function showResultModal(options: {
   })) as GameResultDialogResult | undefined;
 }
 
-function getGridColumns(cardCount: number) {
-  if (cardCount <= 9) {
-    return 3;
+function useGridColumns(cardCount: number) {
+  const isMd = useMediaQuery("(min-width: 768px)");
+  if (isMd) {
+    return cardCount > 9 ? 4 : 3;
   }
 
-  return 4;
+  return 3;
 }
 
 export default function Home() {
@@ -168,7 +170,7 @@ export default function Home() {
   const boardSectionRef = useRef<HTMLDivElement | null>(null);
   const shuffleRunIdRef = useRef(0);
   const level = getLevelById(selectedLevelId);
-  const gridColumns = getGridColumns(level.cardCount);
+  const gridColumns = useGridColumns(level.cardCount);
   const highestUnlockedLevel = getLevelById(highestUnlockedLevelId);
   const highestUnlockedLevelIndex = getLevelIndexById(highestUnlockedLevelId);
   const isShuffleAnimating = shuffleState !== null;
@@ -247,7 +249,7 @@ export default function Home() {
     window.requestAnimationFrame(() => {
       boardSection.scrollIntoView({
         behavior: "smooth",
-        block: "start",
+        block: "nearest",
       });
     });
   }
@@ -531,10 +533,7 @@ export default function Home() {
       </section>
 
       <section className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div
-          className="glass-panel rounded-[36px] p-5 sm:p-7"
-          ref={boardSectionRef}
-        >
+        <div className="glass-panel rounded-[36px] p-5 sm:p-7">
           <div className="flex flex-col gap-5 border-b border-stone-900/10 pb-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -622,144 +621,152 @@ export default function Home() {
             </article>
           </div>
 
-          {shufflePhase === "deal" && shuffleState ? (
-            <div
-              className={`deal-stage mt-6 ${feedback ? "animate-pulse-ring" : ""}`}
-              style={{
-                gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
-              }}
-            >
-              {shuffleState.finalDeck.map((value, index) => {
-                const isDealt = shuffleState.dealt.includes(value);
-                const { xOffset, yOffset } = getDealOffset(
-                  index,
-                  shuffleState.finalDeck.length,
-                  gridColumns,
-                );
+          <div ref={boardSectionRef}>
+            {shufflePhase === "deal" && shuffleState ? (
+              <div
+                className={`deal-stage mt-6 ${feedback ? "animate-pulse-ring" : ""}`}
+                style={{
+                  gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                }}
+              >
+                {shuffleState.finalDeck.map((value, index) => {
+                  const isDealt = shuffleState.dealt.includes(value);
+                  const { xOffset, yOffset } = getDealOffset(
+                    index,
+                    shuffleState.finalDeck.length,
+                    gridColumns,
+                  );
 
-                return (
-                  <div
-                    className="deal-card aspect-square"
-                    key={`deal-${value}`}
-                    style={{
-                      opacity: isDealt ? 1 : 0,
-                      transform: isDealt
-                        ? "translate3d(0, 0, 0) scale(1)"
-                        : `translate3d(calc(${xOffset} * (100% + var(--deal-gap))), calc(${yOffset} * (100% + var(--deal-gap))), 0) scale(0.82)`,
-                      zIndex: isDealt
-                        ? shuffleState.finalDeck.length - index
-                        : shuffleState.finalDeck.length + 2,
-                    }}
-                  >
-                    <div className="deal-card-surface px-2 py-3 text-stone-50 shadow-[0_16px_32px_rgba(61,33,17,0.18)]">
-                      <span className="block text-sm text-current/70">
-                        FLIP
-                      </span>
-                      <span className="mt-3 block text-4xl sm:text-5xl">?</span>
+                  return (
+                    <div
+                      className="deal-card aspect-square"
+                      key={`deal-${value}`}
+                      style={{
+                        opacity: isDealt ? 1 : 0,
+                        transform: isDealt
+                          ? "translate3d(0, 0, 0) scale(1)"
+                          : `translate3d(calc(${xOffset} * (100% + var(--deal-gap))), calc(${yOffset} * (100% + var(--deal-gap))), 0) scale(0.82)`,
+                        zIndex: isDealt
+                          ? shuffleState.finalDeck.length - index
+                          : shuffleState.finalDeck.length + 2,
+                      }}
+                    >
+                      <div className="deal-card-surface px-2 py-3 text-stone-50 shadow-[0_16px_32px_rgba(61,33,17,0.18)]">
+                        <span className="block text-sm text-current/70">
+                          FLIP
+                        </span>
+                        <span className="mt-3 block text-4xl sm:text-5xl">
+                          ?
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : shufflePhase === "reveal" && shuffleState ? (
-            <div
-              className={`mt-6 grid gap-3 sm:gap-4 ${feedback ? "animate-pulse-ring" : ""}`}
-              style={{
-                gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
-              }}
-            >
-              {shuffleState.finalDeck.map((value) => {
-                const isOpen = shuffleState.revealed.includes(value);
+                  );
+                })}
+              </div>
+            ) : shufflePhase === "reveal" && shuffleState ? (
+              <div
+                className={`mt-6 grid gap-3 sm:gap-4 ${feedback ? "animate-pulse-ring" : ""}`}
+                style={{
+                  gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                }}
+              >
+                {shuffleState.finalDeck.map((value) => {
+                  const isOpen = shuffleState.revealed.includes(value);
 
-                return (
-                  <div
-                    aria-hidden="true"
-                    className="board-card board-card-reveal aspect-square border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)]"
-                    data-open={isOpen}
-                    key={`reveal-${value}`}
-                  >
-                    <span className="board-card-inner">
-                      <span className="board-card-face board-card-face-back px-2 py-3 text-stone-50">
-                        <span className="block text-sm text-current/70">
-                          FLIP
+                  return (
+                    <div
+                      aria-hidden="true"
+                      className="board-card board-card-reveal aspect-square border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)]"
+                      data-open={isOpen}
+                      key={`reveal-${value}`}
+                    >
+                      <span className="board-card-inner">
+                        <span className="board-card-face board-card-face-back px-2 py-3 text-stone-50">
+                          <span className="block text-sm text-current/70">
+                            FLIP
+                          </span>
+                          <span className="mt-3 block text-4xl sm:text-5xl">
+                            ?
+                          </span>
                         </span>
-                        <span className="mt-3 block text-4xl sm:text-5xl">
-                          ?
+                        <span className="board-card-face board-card-face-front border border-stone-900/10 bg-white px-2 py-3 text-stone-900">
+                          <span className="block text-sm text-current/70">
+                            OPEN
+                          </span>
+                          <span className="mt-3 block text-4xl sm:text-5xl">
+                            {value}
+                          </span>
                         </span>
                       </span>
-                      <span className="board-card-face board-card-face-front border border-stone-900/10 bg-white px-2 py-3 text-stone-900">
-                        <span className="block text-sm text-current/70">
-                          OPEN
-                        </span>
-                        <span className="mt-3 block text-4xl sm:text-5xl">
-                          {value}
-                        </span>
-                      </span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div
-              className={`mt-6 grid gap-3 sm:gap-4 ${feedback ? "animate-pulse-ring" : ""}`}
-              style={{
-                gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
-              }}
-            >
-              {(deck.length > 0
-                ? deck
-                : Array.from(
-                    { length: level.cardCount },
-                    (_, index) => index + 1,
-                  )
-              ).map((value) => {
-                const isOpen =
-                  status === "preview" ||
-                  revealed.includes(value) ||
-                  transientFlippedValue === value ||
-                  status === "finished";
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                className={`mt-6 grid gap-3 sm:gap-4 ${feedback ? "animate-pulse-ring" : ""}`}
+                style={{
+                  gridTemplateColumns: `repeat(${gridColumns}, minmax(0, 1fr))`,
+                }}
+              >
+                {(deck.length > 0
+                  ? deck
+                  : Array.from(
+                      { length: level.cardCount },
+                      (_, index) => index + 1,
+                    )
+                ).map((value) => {
+                  const isOpen =
+                    status === "preview" ||
+                    revealed.includes(value) ||
+                    transientFlippedValue === value ||
+                    status === "finished";
 
-                return (
-                  <Button
-                    aria-label={`卡片 ${value}`}
-                    className={cn(
-                      "board-card group aspect-square h-auto rounded-(--card-radius) border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)]",
-                      status === "active" && !isOpen && !isResolvingTurn
-                        ? "hover:bg-transparent hover:shadow-[0_20px_36px_rgba(61,33,17,0.18)]"
-                        : "hover:bg-transparent",
-                      transientFlippedValue === value ? "board-card-shake" : "",
-                    )}
-                    data-open={isOpen}
-                    disabled={status !== "active" || isOpen || isResolvingTurn}
-                    key={value}
-                    onClick={() => handlePick(value)}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <span className="board-card-inner">
-                      <span className="board-card-face board-card-face-back px-2 py-3 text-stone-50">
-                        <span className="block text-sm text-current/70">
-                          FLIP
+                  return (
+                    <Button
+                      aria-label={`卡片 ${value}`}
+                      className={cn(
+                        "board-card group aspect-square h-auto rounded-(--card-radius) border border-stone-900/10 bg-transparent p-0 shadow-[0_16px_32px_rgba(61,33,17,0.08)]",
+                        status === "active" && !isOpen && !isResolvingTurn
+                          ? "hover:bg-transparent hover:shadow-[0_20px_36px_rgba(61,33,17,0.18)]"
+                          : "hover:bg-transparent",
+                        transientFlippedValue === value
+                          ? "board-card-shake"
+                          : "",
+                      )}
+                      data-open={isOpen}
+                      disabled={
+                        status !== "active" || isOpen || isResolvingTurn
+                      }
+                      key={value}
+                      onClick={() => handlePick(value)}
+                      type="button"
+                      variant="ghost"
+                    >
+                      <span className="board-card-inner">
+                        <span className="board-card-face board-card-face-back px-2 py-3 text-stone-50">
+                          <span className="block text-sm text-current/70">
+                            FLIP
+                          </span>
+                          <span className="mt-3 block text-4xl sm:text-5xl">
+                            ?
+                          </span>
                         </span>
-                        <span className="mt-3 block text-4xl sm:text-5xl">
-                          ?
+                        <span className="board-card-face board-card-face-front border border-stone-900/10 bg-white px-2 py-3 text-stone-900">
+                          <span className="block text-sm text-current/70">
+                            OPEN
+                          </span>
+                          <span className="mt-3 block text-4xl sm:text-5xl">
+                            {value}
+                          </span>
                         </span>
                       </span>
-                      <span className="board-card-face board-card-face-front border border-stone-900/10 bg-white px-2 py-3 text-stone-900">
-                        <span className="block text-sm text-current/70">
-                          OPEN
-                        </span>
-                        <span className="mt-3 block text-4xl sm:text-5xl">
-                          {value}
-                        </span>
-                      </span>
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
-          )}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         <aside className="space-y-6">
