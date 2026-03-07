@@ -123,7 +123,7 @@ export default function LeaderboardPage() {
                     </h3>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-semibold text-(--accent)">
+                    <p className="text-xl font-semibold text-[#c95c2b]">
                       {formatDuration(record.durationMs)}
                     </p>
                     <p className="mt-1 text-sm text-stone-500">
