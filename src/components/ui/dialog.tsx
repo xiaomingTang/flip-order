@@ -3,8 +3,8 @@
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
-import { Button } from "ui/button";
 import { cn } from "src/lib/utils";
+import { Button } from "ui/button";
 
 function Dialog({
   ...props

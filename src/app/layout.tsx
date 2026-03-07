@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import { Geist, Noto_Sans_SC, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "src/components/providers";
+import {
+  defaultOpenGraph,
+  defaultTwitter,
+  siteDescription,
+  siteKeywords,
+  siteName,
+  siteUrl,
+} from "src/lib/seo";
 import { cn } from "src/lib/utils";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -17,8 +25,28 @@ const notoSansSc = Noto_Sans_SC({
 });
 
 export const metadata: Metadata = {
-  title: "FlipOrder",
-  description: "一个考验记忆与反应速度的数字翻牌游戏。",
+  metadataBase: siteUrl,
+  title: {
+    default: siteName,
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  keywords: siteKeywords,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    ...defaultOpenGraph,
+    url: "/",
+  },
+  twitter: defaultTwitter,
+  category: "games",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
 };
 
 export default function RootLayout({

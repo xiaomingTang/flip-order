@@ -1,10 +1,6 @@
 "use client";
 
 import NiceModal from "@ebay/nice-modal-react";
-import { PencilLine } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Button } from "ui/button";
 import {
   GameResultDialog,
   type GameResultDialogResult,
@@ -17,7 +13,11 @@ import {
   PromptNameDialog,
   type PromptNameDialogResult,
 } from "business/prompt-name-dialog";
+import { PencilLine } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useGameFeedback } from "src/hooks/use-game-feedback";
+import { useMediaQuery } from "src/hooks/use-media-query";
 import {
   formatDuration,
   formatLevelName,
@@ -29,7 +29,7 @@ import {
 } from "src/lib/game-config";
 import { cn } from "src/lib/utils";
 import { useFlipOrderStore } from "src/store/flip-order-store";
-import { useMediaQuery } from "src/hooks/use-media-query";
+import { Button } from "ui/button";
 
 const WRONG_FLIP_DELAY_MS = 780;
 const SUCCESS_MODAL_DELAY_MS = 460;

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "ui/button";
 import {
   formatDateTime,
   formatDuration,
@@ -13,6 +12,7 @@ import {
   LEVELS,
 } from "src/lib/game-config";
 import { useFlipOrderStore } from "src/store/flip-order-store";
+import { Button } from "ui/button";
 
 export default function LeaderboardPage() {
   const hasHydrated = useFlipOrderStore((state) => state.hasHydrated);
@@ -61,7 +61,6 @@ export default function LeaderboardPage() {
       </section>
 
       <section className="mt-6 space-y-6">
-
         <article className="glass-panel rounded-[36px] p-6">
           <div className="flex flex-wrap gap-3">
             {LEVELS.map((level) => {

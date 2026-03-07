@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "src/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "ui/dialog";
-import { cn } from "src/lib/utils";
 
 type GameDialogShellProps = {
   open: boolean;

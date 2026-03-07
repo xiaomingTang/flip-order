@@ -36,6 +36,8 @@ pnpm dev
 
 默认访问 http://localhost:3000。
 
+如果要让 SEO 中的 canonical、sitemap 和 Open Graph URL 指向正式域名，请在部署环境中设置 NEXT_PUBLIC_SITE_URL，例如 https://your-domain.com。
+
 ## 可用脚本
 
 ```bash
